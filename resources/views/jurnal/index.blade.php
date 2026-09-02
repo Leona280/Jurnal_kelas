@@ -29,7 +29,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach($jurnals as $jurnal)
+                            @foreach($jurnal as $jurnal)
                             <tr>
                                 <td class="border p-2">{{ $jurnal->tanggal }}</td>
                                 <td class="border p-2">{{ $jurnal->kelas->nama_kelas }}</td>
@@ -49,7 +49,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="mt-4">{{ $jurnals->links() }}</div>
+                <div class="mt-4">{{ $jurnal->links() }}</div>
             </div>
         </div>
     </div>

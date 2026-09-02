@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Jurnal;
+use App\Models\Kelas;
+use App\Models\Mapel;
 use Illuminate\Http\Request;
 
 class JurnalController extends Controller
@@ -13,8 +16,8 @@ class JurnalController extends Controller
 
     public function index()
     {
-        $jurnals = Jurnal::with(['kelas', 'mapel', 'user'])->latest()->paginate(10);
-        return view('jurnal.index', compact('jurnals'));
+        $jurnal = Jurnal::with(['kelas', 'mapel', 'user'])->latest()->paginate(10);
+        return view('jurnal.index', compact('jurnal'));
     }
 
     public function create()
@@ -26,19 +29,27 @@ class JurnalController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'kelas_id' => 'required|exist:kelas,id',
-            'mapel_id' => 'required|exist:mapel,id',
+        $request->validate([
+            'kelas_id' => 'required',
+            'mapel_id' => 'required',
             'tanggal' => 'required|date',
-            'pertemuan' => 'required|string',
-            'materi' => 'required|string',
-            'kegiatan' => 'nullable|string',
-            'kehadiran' => 'nullable|string',
-            'keterangan' => 'nullable|string',
+            'pertemuan' => 'required',
+            'materi' => 'required',
         ]);
 
-        auth()->user()->jurnal()->create($validated);
-        return redirect()->route('jurnal.index')->with('success');
+        $jurnal = new Jurnal();
+        $jurnal->user_id = auth()->id();
+        $jurnal->kelas_id = $request->kelas_id;
+        $jurnal->mapel_id = $request->mapel_id;
+        $jurnal->tanggal = $request->tanggal;
+        $jurnal->pertemuan = $request->pertemuan;
+        $jurnal->materi = $request->materi;
+        $jurnal->kegiatan = $request->kegiatan;
+        $jurnal->kehadiran = $request->kehadiran;
+        $jurnal->keterangan = $request->keterangan;
+        $jurnal->save();
+
+        return redirect()->route('jurnal.index')->with('success', 'Jurnal Berhasil Disimpan!');
     }
 
     public function show(Jurnal $jurnal)
@@ -55,24 +66,31 @@ class JurnalController extends Controller
 
     public function update(Request $request, Jurnal $jurnal)
     {
-        $validated = $request->validate([
-            'kelas_id' => 'required|exists:kelas,id',
-            'mapel_id' => 'required|exists:mapel,id',
+        $request->validate([
+            'kelas_id' => 'required',
+            'mapel_id' => 'required',
             'tanggal' => 'required|date',
-            'pertemuan' => 'required|string',
-            'materi' => 'required|string',
-            'kegiatan' => 'nullable|string',
-            'kehadiran' => 'nullable|string',
-            'keterangan' => 'nullable|string',
+            'pertemuan' => 'required',
+            'materi' => 'required',
         ]);
 
-        $jurnal->update($validated);
-        return redirect()->route('jurnal.index')->with('success');
+        $jurnal->update([
+            'kelas_id' => $request->kelas_id,
+            'mapel_id' => $request->mapel_id,
+            'tanggal' => $request->tanggal,
+            'pertemuan' => $request->pertemuan,
+            'materi' => $request->materi,
+            'kegiatan' => $request->kegiatan,
+            'kehadiran' => $request->kehadiran,
+            'keterangan' => $request->keterangan,
+        ]);
+
+        return redirect()->route('jurnal.index')->with('success', 'Jurnal Berhasil Diupdate!');
     }
 
     public function destroy(Jurnal $jurnal)
     {
         $jurnal->delete();
-        return redirect()->route('jurnal.index')->with('success');
+        return redirect()->route('jurnal.index')->with('success', 'Jurnal Berhasil Dihapus!');
     }
 }

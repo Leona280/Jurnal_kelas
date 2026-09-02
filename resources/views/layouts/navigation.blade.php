@@ -16,18 +16,16 @@
                         {{ __('Dashboard') }}
                     </x-nav-link>
 
-                    <!-- ✅ === TAMBAHKAN KODE MENU DI BAWAH INI === ✅ -->
-
                     <x-nav-link :href="route('jurnal.index')" :active="request()->routeIs('jurnal.index')">
-                        📋 Jurnal Kelas
+                        Jurnal Kelas
                     </x-nav-link>
 
                     <x-nav-link :href="route('kelas.index')" :active="request()->routeIs('kelas.index')">
-                        🏫 Data Kelas
+                        Data Kelas
                     </x-nav-link>
 
                     <x-nav-link :href="route('mapel.index')" :active="request()->routeIs('mapel.index')">
-                        📖 Mata Pelajaran
+                        Mata Pelajaran
                     </x-nav-link>
                 </div>
             </div>
