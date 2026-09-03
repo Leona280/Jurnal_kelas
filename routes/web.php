@@ -3,7 +3,8 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\JurnalController;   
 use App\Http\Controllers\KelasController;     
-use App\Http\Controllers\MapelController;     
+use App\Http\Controllers\MapelController;   
+use App\Http\Controllers\SiswaController;  
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -22,6 +23,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('jurnal', JurnalController::class);
     Route::resource('kelas', KelasController::class);
     Route::resource('mapel', MapelController::class);
+    Route::resource('siswa', SiswaController::class);
 });
 
 require __DIR__.'/auth.php';

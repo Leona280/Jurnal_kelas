@@ -27,6 +27,10 @@
                     <x-nav-link :href="route('mapel.index')" :active="request()->routeIs('mapel.index')">
                         Mata Pelajaran
                     </x-nav-link>
+
+                    <x-nav-link :href="route('siswa.index')" :active="request()->routeIs('siswa.index')">
+                        Data Siswa
+                    </x-nav-link>
                 </div>
             </div>
 
