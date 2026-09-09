@@ -1,35 +1,54 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800">🏫 Data Kelas</h2>
+        <div class="flex justify-between items-center">
+            <h2 class="text-2xl font-bold text-gray-800">🏫 Data Kelas</h2>
+            <a href="{{ route('kelas.create') }}" 
+                class="px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-medium shadow-md hover:shadow-lg hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 flex items-center space-x-2">
+                <span>+</span>
+                <span>Tambah Kelas</span>
+            </a>
+        </div>
     </x-slot>
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
-                <a href="{{ route('kelas.create') }}" class="px-4 py-2 bg-green-600 text-white rounded mb-4 inline-block">+ Tambah Kelas</a>
-                @if(session('success'))
-                    <div class="bg-green-100 text-green-800 p-3 rounded mb-4">{{ session('success') }}</div>
-                @endif
-                <table class="w-full border-collapse">
+
+    <div class="space-y-6">
+        @if(session('success'))
+            <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl flex items-center space-x-2">
+                <span>✅</span>
+                <span>{{ session('success') }}</span>
+            </div>
+        @endif
+
+        <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-md border border-blue-50 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full">
                     <thead>
-                        <tr class="bg-gray-100">
-                            <th class="border p-2">No</th>
-                            <th class="border p-2">Nama Kelas</th>
-                            <th class="border p-2">Jurusan</th>
-                            <th class="border p-2">Aksi</th>
+                        <tr class="bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-800">
+                            <th class="px-6 py-4 text-left font-semibold">No</th>
+                            <th class="px-6 py-4 text-left font-semibold">Nama Kelas</th>
+                            <th class="px-6 py-4 text-left font-semibold">Jurusan</th>
+                            <th class="px-6 py-4 text-center font-semibold">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody class="divide-y divide-blue-50">
                         @foreach($kelas as $k)
-                        <tr>
-                            <td class="border p-2">{{ $loop->iteration }}</td>
-                            <td class="border p-2">{{ $k->nama_kelas }}</td>
-                            <td class="border p-2">{{ $k->jurusan ?? '-' }}</td>
-                            <td class="border p-2">
-                                <a href="{{ route('kelas.edit', $k) }}" class="text-yellow-600">Edit</a> |
-                                <form method="POST" action="{{ route('kelas.destroy', $k) }}" class="inline">
-                                    @csrf @method('DELETE')
-                                    <button class="text-red-600" onclick="return confirm('Yakin hapus?')">Hapus</button>
-                                </form>
+                        <tr class="hover:bg-blue-50/60 transition-colors">
+                            <td class="px-6 py-4 text-gray-600">{{ $loop->iteration }}</td>
+                            <td class="px-6 py-4 font-medium text-gray-800">{{ $k->nama_kelas }}</td>
+                            <td class="px-6 py-4 text-gray-600">{{ $k->jurusan ?? '-' }}</td>
+                            <td class="px-6 py-4 text-center">
+                                <div class="flex justify-center space-x-2">
+                                    <a href="{{ route('kelas.edit', $k) }}" 
+                                        class="px-3 py-1.5 bg-amber-50 text-amber-700 rounded-lg text-sm font-medium hover:bg-amber-100 transition-colors">
+                                        ✏️ Edit
+                                    </a>
+                                    <form method="POST" action="{{ route('kelas.destroy', $k) }}" class="inline">
+                                        @csrf @method('DELETE')
+                                        <button onclick="return confirm('Yakin ingin menghapus data ini?')"
+                                            class="px-3 py-1.5 bg-red-50 text-red-600 rounded-lg text-sm font-medium hover:bg-red-100 transition-colors">
+                                            🗑️ Hapus
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                         @endforeach

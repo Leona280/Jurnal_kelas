@@ -19,6 +19,16 @@ class Siswa extends Model
         'alamat',
     ];
 
+    public function user()
+    {
+        return $this->hasOne(User::class, 'siswa_id');
+    }
+
+    public function jurnal()
+    {
+        return $this->hasMany(Jurnal::class);
+    }
+
     public function kelas()
     {
         return $this->belongsTo(Kelas::class);

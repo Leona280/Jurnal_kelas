@@ -12,7 +12,7 @@ class Jurnal extends Model
     protected $table = 'jurnal';
 
     protected $fillable = [
-        'user_id',
+        'siswa_id',
         'kelas_id',
         'mapel_id',
         'tanggal',
@@ -22,6 +22,11 @@ class Jurnal extends Model
         'kehadiran',
         'keterangan',
     ];
+
+    public function siswa()
+    {
+        return $this->belongsTo(Siswa::class);
+    }
 
     public function user()
     {return $this->belongsTo(User::class);}
