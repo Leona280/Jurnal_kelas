@@ -24,12 +24,17 @@
                 </div>
                 <div>
                     <p class="text-sm text-gray-500">Dibuat Oleh</p>
-                    <p class="font-medium">{{ $jurnal->user->name }}</p>
+                    <p class="font-medium">{{ $jurnal->siswa->nama_siswa ?? 'Tidak Diketahui' }}</p>
                 </div>
                 <div>
                     <p class="text-sm text-gray-500">Kehadiran</p>
                     <p class="font-medium">{{ $jurnal->kehadiran ?? '-' }}</p>
                 </div>
+            </div>
+
+            <div class="border-t pt-4 mt-2">
+                <p class="text-sm text-gray-500">Kehadiran Guru</p>
+                <p class="font-medium">{{ $jurnal->kehadiran_guru ?? 'Tidak Ada Keterangan' }}</p>
             </div>
 
             <div class="border-t pt-4 mt-2">

@@ -71,7 +71,12 @@ class JurnalController extends Controller
 
     public function show(Jurnal $jurnal)
     {
-        $this->authorize('view', $jurnal);
+        if (!auth()->user()->isAdmin()) {
+            if (auth()->user()->siswa_id != $jurnal->siswa_id) {
+                abort(403, 'Jurnal ini bukan milikmu!');
+            }
+        }
+        
         return view('jurnal.show', compact('jurnal'));
     }
 

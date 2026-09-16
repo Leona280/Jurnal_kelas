@@ -48,6 +48,15 @@
                         <input type="text" name="kehadiran" class="w-full border rounded p-2" placeholder="30/32">
                     </div>
                     <div>
+                        <label class="font-medium">Kehadiran Guru</label>
+                        <select name="kehadiran_guru" class="w-full mt-1 rounded-lg border-gray-300">
+                            <option value="Hadir">Hadir</option>
+                            <option value="Izin">Izin</option>
+                            <option value="Tidak Ada Keterangan">Tidak Ada Keterangan</option>
+                            <option value="Digantikan">Digantikan Guru Lain</option>
+                        </select>
+                    </div>
+                    <div>
                         <label class="block font-medium mb-1">Keterangan</label>
                         <input type="text" name="keterangan" class="w-full border rounded p-2" placeholder="Tidak ada">
                     </div>
