@@ -5,7 +5,7 @@
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
-                <a href="{{ route('mapel.create') }}" class="px-4 py-2 bg-green-600 text-white rounded mb-4 inline-block">+ Tambah Mapel</a>
+                <a href="{{ route('mapel.create') }}" class="px-4 py-2 bg-green-700 text-white rounded mb-4 inline-block hover:bg-green-800">+ Tambah Mapel</a>
                 @if(session('success'))
                     <div class="bg-green-100 text-green-800 p-3 rounded mb-4">{{ session('success') }}</div>
                 @endif

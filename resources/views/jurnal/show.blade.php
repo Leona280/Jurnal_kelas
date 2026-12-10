@@ -58,7 +58,7 @@
 
             <div class="mt-6 flex gap-2">
                 <a href="{{ route('jurnal.index') }}" class="px-4 py-2 bg-gray-300 rounded">Kembali</a>
-                <a href="{{ route('jurnal.edit', $jurnal) }}" class="px-4 py-2 bg-yellow-500 text-white rounded">Edit</a>
+                <a href="{{ route('jurnal.edit', $jurnal) }}" class="px-4 py-2 bg-amber-700 text-white rounded hover:bg-amber-800">Edit</a>
                 <form method="POST" action="{{ route('jurnal.destroy', $jurnal) }}" class="inline">
                     @csrf
                     @method('DELETE')

@@ -5,7 +5,7 @@
             {{-- HANYA SISWA yang bisa tambah jurnal --}}
             @if(auth()->user()->isSiswa())
                 <a href="{{ route('jurnal.create') }}" 
-                    class="px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-green-600 text-white rounded-xl font-medium shadow-md hover:shadow-lg hover:from-emerald-600 hover:to-green-700 transition-all duration-200">
+                    class="px-5 py-2.5 bg-gradient-to-r from-emerald-700 to-green-700 text-white rounded-xl font-medium shadow-md hover:shadow-lg hover:from-emerald-800 hover:to-green-800 transition-all duration-200">
                     + Tambah Jurnal Baru
                 </a>
             @endif
