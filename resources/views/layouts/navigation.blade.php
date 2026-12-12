@@ -11,31 +11,31 @@
 
             <!-- Navigasi Link -->
             <div class="hidden space-x-1 md:flex items-center">
-                <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" 
-                    class="px-4 py-2 rounded-lg transition-all duration-200 hover:bg-blue-100 hover:text-blue-700">
+                <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')"
+                class="px-4 py-2 rounded-lg transition-all duration-200 hover:bg-blue-100 hover:text-blue-700">
                     🏠 Dashboard
                 </x-nav-link>
 
-                {{-- === MENU KHUSUS ADMIN SAJA === --}}
-                @if(auth()->user()->isAdmin())
-                    <x-nav-link :href="route('kelas.index')" :active="request()->routeIs('kelas.*')" 
-                        class="px-4 py-2 rounded-lg transition-all duration-200 hover:bg-blue-100 hover:text-blue-700">
-                        🏫 Data Kelas
-                    </x-nav-link>
-                    <x-nav-link :href="route('mapel.index')" :active="request()->routeIs('mapel.*')" 
-                        class="px-4 py-2 rounded-lg transition-all duration-200 hover:bg-blue-100 hover:text-blue-700">
-                        📖 Mata Pelajaran
-                    </x-nav-link>
-                    <x-nav-link :href="route('siswa.index')" :active="request()->routeIs('siswa.*')" 
-                        class="px-4 py-2 rounded-lg transition-all duration-200 hover:bg-blue-100 hover:text-blue-700">
-                        👨‍🎓 Data Siswa
-                    </x-nav-link>
-                @endif
-                {{-- === AKHIR MENU ADMIN === --}}
+            {{-- === MENU KHUSUS ADMIN SAJA === --}}
+            @if(auth()->user()->isAdmin())
+                <x-nav-link :href="route('kelas.index')" :active="request()->routeIs('kelas.*')"
+                class="px-4 py-2 rounded-lg transition-all duration-200 hover:bg-blue-100 hover:text-blue-700">
+                    🏫 Data Kelas
+                </x-nav-link>
+                <x-nav-link :href="route('mapel.index')" :active="request()->routeIs('mapel.*')"
+                class="px-4 py-2 rounded-lg transition-all duration-200 hover:bg-blue-100 hover:text-blue-700">
+                    📖 Mata Pelajaran
+                </x-nav-link>
+                <x-nav-link :href="route('siswa.index')" :active="request()->routeIs('siswa.*')"
+                class="px-4 py-2 rounded-lg transition-all duration-200 hover:bg-blue-100 hover:text-blue-700">
+                    👨‍🎓 Data Siswa
+                </x-nav-link>
+            @endif
+            {{-- === AKHIR MENU ADMIN === --}}
 
-                {{-- Menu Jurnal — Bisa dilihat SEMUA --}}
-                <x-nav-link :href="route('jurnal.index')" :active="request()->routeIs('jurnal.*')" 
-                    class="px-4 py-2 rounded-lg transition-all duration-200 hover:bg-blue-100 hover:text-blue-700">
+             {{-- Menu Jurnal — Bisa dilihat SEMUA --}}
+                <x-nav-link :href="route('jurnal.index')" :active="request()->routeIs('jurnal.*')"
+                class="px-4 py-2 rounded-lg transition-all duration-200 hover:bg-blue-100 hover:text-blue-700">
                     📋 Jurnal Kelas
                 </x-nav-link>
             </div>

@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-blue-900 dark:text-gray-100 leading-tight">
+        <h2 class="font-semibold text-xl text-black-900 dark:text-gray-black-100 leading-tight">
             {{ __('Dashboard') }}
         </h2>
     </x-slot>
