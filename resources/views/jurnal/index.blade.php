@@ -1,8 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex justify-between items-center">
-            <h2 class="text-2xl font-bold text-gray-800">📋 Daftar Jurnal Kelas</h2>
-            {{-- HANYA SISWA yang bisa tambah jurnal --}}
+            <h2 class="text-2xl font-bold text-gray-800">Daftar Jurnal Kelas</h2>
             @if(auth()->user()->isSiswa())
                 <a href="{{ route('jurnal.create') }}" 
                     class="px-5 py-2.5 bg-gradient-to-r from-emerald-700 to-green-700 text-white rounded-xl font-medium shadow-md hover:shadow-lg hover:from-emerald-800 hover:to-green-800 transition-all duration-200">
@@ -13,7 +12,6 @@
     </x-slot>
 
     <div class="py-6">
-        {{-- Pesan Notifikasi --}}
         @if(session('success'))
             <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl mb-6 flex items-center space-x-2">
                 <span>✅</span>
@@ -27,7 +25,6 @@
             </div>
         @endif
 
-        {{-- Tabel Jurnal --}}
         <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-md border border-blue-50 overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full">
@@ -55,22 +52,22 @@
                                 <div class="flex justify-center space-x-2">
                                     <a href="{{ route('jurnal.show', $item) }}" 
                                         class="px-3 py-1.5 bg-blue-50 text-blue-700 rounded-lg text-sm font-medium hover:bg-blue-100 transition-colors">
-                                        👁️ Lihat
+                                        Lihat
                                     </a>
-                                    {{-- Edit: admin, atau siswa pemilik jurnal dalam 24 jam --}}
+                                    
                                     @if($item->bisaDiubahOleh(auth()->user()))
                                         <a href="{{ route('jurnal.edit', $item) }}" 
                                             class="px-3 py-1.5 bg-amber-50 text-amber-700 rounded-lg text-sm font-medium hover:bg-amber-100 transition-colors">
-                                            ✏️ Edit
+                                            Edit
                                         </a>
                                     @endif
-                                    {{-- Hapus: hanya admin --}}
+
                                     @if(auth()->user()->isAdmin())
                                         <form method="POST" action="{{ route('jurnal.destroy', $item) }}" class="inline">
                                             @csrf @method('DELETE')
                                             <button onclick="return confirm('Yakin ingin menghapus jurnal ini?')"
                                                 class="px-3 py-1.5 bg-red-50 text-red-600 rounded-lg text-sm font-medium hover:bg-red-100 transition-colors">
-                                                🗑️ Hapus
+                                                Hapus
                                             </button>
                                         </form>
                                     @endif
