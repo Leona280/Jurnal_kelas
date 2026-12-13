@@ -58,12 +58,16 @@
 
             <div class="mt-6 flex gap-2">
                 <a href="{{ route('jurnal.index') }}" class="px-4 py-2 bg-gray-300 rounded">Kembali</a>
-                <a href="{{ route('jurnal.edit', $jurnal) }}" class="px-4 py-2 bg-amber-700 text-white rounded hover:bg-amber-800">Edit</a>
-                <form method="POST" action="{{ route('jurnal.destroy', $jurnal) }}" class="inline">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded" onclick="return confirm('Yakin ingin menghapus jurnal ini?')">Hapus</button>
-                </form>
+                @if($jurnal->bisaDiubahOleh(auth()->user()))
+                    <a href="{{ route('jurnal.edit', $jurnal) }}" class="px-4 py-2 bg-amber-700 text-white rounded hover:bg-amber-800">Edit</a>
+                @endif
+                @if(auth()->user()->isAdmin())
+                    <form method="POST" action="{{ route('jurnal.destroy', $jurnal) }}" class="inline">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded" onclick="return confirm('Yakin ingin menghapus jurnal ini?')">Hapus</button>
+                    </form>
+                @endif
             </div>
         </div>
     </div>

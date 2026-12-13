@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Jurnal;
 use App\Models\Kelas;
-use App\Models\Mapel;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class KelasController extends Controller
 {
@@ -14,45 +14,51 @@ class KelasController extends Controller
         $this->middleware('auth');
     }
 
-    public function index()
+    public function index(): View
     {
         $kelas = Kelas::latest()->get();
+
         return view('kelas.index', compact('kelas'));
     }
 
-    public function create()
+    public function create(): View
     {
         return view('kelas.create');
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        $request->validate([
-            'nama_kelas' => 'required',
-            'jurusan' => 'nullable',
+        $data = $request->validate([
+            'nama_kelas' => ['required', 'string', 'max:255'],
+            'jurusan' => ['nullable', 'string', 'max:255'],
         ]);
-        Kelas::create($request->all());
+
+        Kelas::create($data);
+
         return redirect()->route('kelas.index')->with('success', 'Data Kelas Berhasil Disimpan!');
     }
 
-    public function edit(Kelas $kelas)
+    public function edit(Kelas $kelas): View
     {
         return view('kelas.edit', compact('kelas'));
     }
 
-    public function update(Request $request, Kelas $kelas)
+    public function update(Request $request, Kelas $kelas): RedirectResponse
     {
-        $request->validate([
-            'nama_kelas' => 'required',
-            'jurusan' => 'nullable',
+        $data = $request->validate([
+            'nama_kelas' => ['required', 'string', 'max:255'],
+            'jurusan' => ['nullable', 'string', 'max:255'],
         ]);
-        $kelas->update($request->all());
+
+        $kelas->update($data);
+
         return redirect()->route('kelas.index')->with('success', 'Data Kelas Berhasil Diupdate!');
     }
 
-    public function destroy(Kelas $kelas)
+    public function destroy(Kelas $kelas): RedirectResponse
     {
         $kelas->delete();
+
         return redirect()->route('kelas.index')->with('success', 'Data Kelas Berhasil Dihapus!');
     }
 }

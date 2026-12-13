@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Jurnal;
 use App\Models\Kelas;
 use App\Models\Mapel;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class JurnalController extends Controller
 {
@@ -14,115 +16,125 @@ class JurnalController extends Controller
         $this->middleware('auth');
     }
 
-    // Cek boleh edit? = dalam 24 jam terakhir
-    private function bolehEdit($jurnal)
+    /**
+     * @return array<string, array<int, string>>
+     */
+    private function rules(): array
     {
-        return now()->diffInHours($jurnal->created_at) < 24;
+        return [
+            'kelas_id' => ['required', 'exists:kelas,id'],
+            'mapel_id' => ['required', 'exists:mapel,id'],
+            'tanggal' => ['required', 'date'],
+            'pertemuan' => ['required', 'string', 'max:255'],
+            'materi' => ['required', 'string'],
+            'kegiatan' => ['nullable', 'string'],
+            'kehadiran' => ['nullable', 'string', 'max:255'],
+            'kehadiran_guru' => ['required', 'in:Hadir,Izin,Tidak Ada Keterangan,Digantikan'],
+            'keterangan' => ['nullable', 'string'],
+        ];
     }
 
-    public function index()
+    public function index(): View
     {
-        if (auth()->user()->isAdmin()) {
-            // Admin: Lihat SEMUA jurnal
-            $jurnal = Jurnal::with(['siswa', 'kelas', 'mapel'])
-                ->latest()
-                ->paginate(10);
-        } else {
-            // Siswa: Lihat MILIKNYA SAJA & sesuai kelasnya
-            $jurnal = Jurnal::where('siswa_id', auth()->user()->siswa_id)
-                ->with(['siswa', 'kelas', 'mapel'])
-                ->latest()
-                ->paginate(10);
+        $user = auth()->user();
+
+        $query = Jurnal::with(['siswa', 'kelas', 'mapel'])->latest();
+
+        if (! $user->isAdmin()) {
+            // siswa_id null → 0 supaya tidak menampilkan data apa pun
+            $query->where('siswa_id', $user->siswa_id ?? 0);
         }
-        return view('jurnal.index', compact('jurnal'));
+
+        return view('jurnal.index', ['jurnal' => $query->paginate(10)]);
     }
 
-    public function create()
+    public function create(): View|RedirectResponse
     {
-        $kelas = Kelas::all();
-        $mapel = Mapel::all();
-        return view('jurnal.create', compact('kelas', 'mapel'));
-    }
+        if ($redirect = $this->pastikanSiswaTerhubung()) {
+            return $redirect;
+        }
 
-    public function store(Request $request)
-    {
-        $request->validate([
-            'kelas_id' => 'required',
-            'mapel_id' => 'required',
-            'tanggal' => 'required|date',
-            'pertemuan' => 'required',
-            'materi' => 'required',
+        return view('jurnal.create', [
+            'kelas' => Kelas::all(),
+            'mapel' => Mapel::all(),
         ]);
+    }
 
-        Jurnal::create([
-            'siswa_id' => auth()->user()->siswa_id, // ← Otomatis dari akun yang login!
-            'kelas_id' => $request->kelas_id,
-            'mapel_id' => $request->mapel_id,
-            'tanggal' => $request->tanggal,
-            'pertemuan' => $request->pertemuan,
-            'materi' => $request->materi,
-            'kegiatan' => $request->kegiatan,
-            'kehadiran' => $request->kehadiran,
-            'keterangan' => $request->keterangan,
+    public function store(Request $request): RedirectResponse
+    {
+        if ($redirect = $this->pastikanSiswaTerhubung()) {
+            return $redirect;
+        }
+
+        $data = $request->validate($this->rules());
+
+        Jurnal::create($data + [
+            'user_id' => auth()->id(),
+            'siswa_id' => auth()->user()->siswa_id,
         ]);
 
         return redirect()->route('jurnal.index')->with('success', 'Jurnal Berhasil Disimpan!');
     }
 
-    public function show(Jurnal $jurnal)
+    public function show(Jurnal $jurnal): View
     {
-        if (!auth()->user()->isAdmin()) {
-            if (auth()->user()->siswa_id != $jurnal->siswa_id) {
-                abort(403, 'Jurnal ini bukan milikmu!');
-            }
-        }
-        
+        $user = auth()->user();
+
+        abort_unless(
+            $user->isAdmin() || ($user->siswa_id !== null && (int) $user->siswa_id === (int) $jurnal->siswa_id),
+            403,
+            'Jurnal ini bukan milikmu!'
+        );
+
+        $jurnal->load(['siswa', 'kelas', 'mapel']);
+
         return view('jurnal.show', compact('jurnal'));
     }
 
-    public function edit(Jurnal $jurnal)
+    public function edit(Jurnal $jurnal): View|RedirectResponse
     {
-        // Siswa hanya boleh edit miliknya & dalam 24 jam
-        if (!auth()->user()->isAdmin()) {
-            if ($jurnal->siswa_id !== auth()->user()->siswa_id || !$this->bolehEdit($jurnal)) {
-                return redirect()->route('jurnal.index')->with('error', 'Tidak dapat diedit! Batas waktu telah lewat.');
-            }
+        if (! $jurnal->bisaDiubahOleh(auth()->user())) {
+            return redirect()->route('jurnal.index')->with('error', 'Tidak dapat diedit! Batas waktu telah lewat.');
         }
 
-        $kelas = Kelas::all();
-        $mapel = Mapel::all();
-        return view('jurnal.edit', compact('jurnal', 'kelas', 'mapel'));
+        return view('jurnal.edit', [
+            'jurnal' => $jurnal,
+            'kelas' => Kelas::all(),
+            'mapel' => Mapel::all(),
+        ]);
     }
 
-    public function update(Request $request, Jurnal $jurnal)
+    public function update(Request $request, Jurnal $jurnal): RedirectResponse
     {
-        // Siswa hanya boleh edit miliknya & dalam 24 jam
-        if (!auth()->user()->isAdmin()) {
-            if ($jurnal->siswa_id !== auth()->user()->siswa_id || !$this->bolehEdit($jurnal)) {
-                return redirect()->route('jurnal.index')->with('error', 'Tidak dapat diedit! Batas waktu telah lewat.');
-            }
+        if (! $jurnal->bisaDiubahOleh(auth()->user())) {
+            return redirect()->route('jurnal.index')->with('error', 'Tidak dapat diedit! Batas waktu telah lewat.');
         }
 
-        $request->validate([
-            'kelas_id' => 'required',
-            'mapel_id' => 'required',
-            'tanggal' => 'required|date',
-            'pertemuan' => 'required',
-            'materi' => 'required',
-        ]);
+        $jurnal->update($request->validate($this->rules()));
 
-        $jurnal->update($request->all());
         return redirect()->route('jurnal.index')->with('success', 'Jurnal Berhasil Diupdate!');
     }
 
-    public function destroy(Jurnal $jurnal)
+    public function destroy(Jurnal $jurnal): RedirectResponse
     {
-        // Hanya Admin yang boleh hapus
-        if (!auth()->user()->isAdmin()) {
+        if (! auth()->user()->isAdmin()) {
             return redirect()->route('jurnal.index')->with('error', 'Hanya Admin yang boleh menghapus!');
         }
 
         $jurnal->delete();
+
         return redirect()->route('jurnal.index')->with('success', 'Jurnal Berhasil Dihapus!');
+    }
+
+    private function pastikanSiswaTerhubung(): ?RedirectResponse
+    {
+        $user = auth()->user();
+
+        if (! $user->isSiswa() || $user->siswa_id === null) {
+            return redirect()->route('jurnal.index')
+                ->with('error', 'Hanya akun siswa yang terhubung ke data siswa yang bisa membuat jurnal.');
+        }
+
+        return null;
     }
 }

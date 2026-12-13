@@ -23,7 +23,7 @@
                     <tbody>
                         @foreach($siswa as $s)
                         <tr>
-                            <td class="border p-2">{{ $loop->iteration }}</td>
+                            <td class="border p-2">{{ $siswa->firstItem() + $loop->index }}</td>
                             <td class="border p-2">{{ $s->nis }}</td>
                             <td class="border p-2">{{ $s->nama_siswa }}</td>
                             <td class="border p-2">{{ $s->kelas->nama_kelas }}</td>

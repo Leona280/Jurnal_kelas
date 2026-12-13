@@ -60,10 +60,9 @@
                     <div>
                         <label class="font-medium">Kehadiran Guru</label>
                         <select name="kehadiran_guru" class="w-full mt-1 rounded-lg border-gray-300">
-                            <option value="Hadir">Hadir</option>
-                            <option value="Izin">Izin</option>
-                            <option value="Tidak Ada Keterangan">Tidak Ada Keterangan</option>
-                            <option value="Digantikan">Digantikan Guru Lain</option>
+                            @foreach(['Hadir' => 'Hadir', 'Izin' => 'Izin', 'Tidak Ada Keterangan' => 'Tidak Ada Keterangan', 'Digantikan' => 'Digantikan Guru Lain'] as $nilai => $label)
+                                <option value="{{ $nilai }}" @selected($jurnal->kehadiran_guru === $nilai)>{{ $label }}</option>
+                            @endforeach
                         </select>
                     </div>
                     <div>

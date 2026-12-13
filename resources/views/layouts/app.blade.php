@@ -21,6 +21,16 @@
 
         <main class="flex-grow py-8">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                @if ($errors->any())
+                    <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6">
+                        <ul class="list-disc list-inside text-sm">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
                 {{ $slot }}
             </div>
         </main>
