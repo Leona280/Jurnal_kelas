@@ -1,58 +1,149 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 📚 Jurnal Kelas
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web untuk mencatat jurnal kegiatan belajar mengajar di kelas. Dibangun dengan Laravel, dengan dua peran pengguna: **Admin** yang mengelola data master dan seluruh jurnal, serta **Siswa** yang mengisi jurnal kelasnya sendiri.
 
-## About Laravel
+## Fitur
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### Admin
+- Mengelola **Data Kelas** (tambah, ubah, hapus)
+- Mengelola **Data Mata Pelajaran** (tambah, ubah, hapus)
+- Mengelola **Data Siswa** (tambah, ubah, hapus, dengan paginasi)
+- Melihat, mengubah, dan menghapus **semua** jurnal
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Siswa
+- Membuat jurnal kelas baru
+- Melihat jurnal miliknya sendiri
+- Mengubah jurnal miliknya sendiri, **hanya dalam 24 jam** setelah dibuat
+- Tidak bisa menghapus jurnal dan tidak bisa membuka halaman kelas, mapel, atau siswa
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Umum
+- Login, registrasi, reset password, dan pengaturan profil (Laravel Breeze)
+- Validasi form dengan pesan error yang tampil di halaman
+- Antarmuka responsif dengan Tailwind CSS
 
-## Learning Laravel
+## Teknologi
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Bagian | Teknologi |
+|---|---|
+| Backend | Laravel 13, PHP 8.3+ |
+| Frontend | Blade, Tailwind CSS 3, Alpine.js, Vite |
+| Autentikasi | Laravel Breeze |
+| Database | SQLite (default), bisa diganti MySQL/PostgreSQL |
+| Testing | Pest |
+| Code style | Laravel Pint |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Kebutuhan Sistem
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- PHP 8.3 atau lebih baru
+- Composer
+- Node.js dan npm
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Instalasi
 
 ```bash
-composer require laravel/boost --dev
+# 1. Clone repository
+git clone https://github.com/leona280/jurnal_kelas.git
+cd jurnal_kelas
 
-php artisan boost:install
+# 2. Install dependensi, buat .env, generate key, migrasi, dan build aset
+composer run setup
+
+# 3. Isi data awal (membuat akun admin)
+php artisan db:seed
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Jika `composer run setup` tidak berjalan di komputermu, lakukan langkah manual:
 
-## Contributing
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate
+npm install
+npm run build
+php artisan db:seed
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Menjalankan Aplikasi
 
-## Code of Conduct
+```bash
+composer run dev
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Lalu buka `http://localhost:8000`. Kalau perintah di atas tidak cocok dengan lingkunganmu, jalankan dua perintah ini di terminal terpisah:
 
-## Security Vulnerabilities
+```bash
+php artisan serve
+npm run dev
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Akun Awal
 
-## License
+Seeder membuat satu akun admin:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Email | Password | Role |
+|---|---|---|
+| `admin@gmail.com` | `12345678` | admin |
+| `udinn@gmail.com` | `12345678` | siswa |  
+
+Akun yang mendaftar lewat halaman registrasi otomatis berperan **siswa**.
+
+## Mengatur Akun
+
+### Menjadikan akun sebagai admin
+
+```bash
+php artisan tinker --execute 'App\Models\User::where("email", "emailkamu@example.com")->update(["role" => "admin"]);'
+```
+
+### Menghubungkan akun siswa dengan data siswa
+
+Akun siswa baru bisa membuat jurnal setelah dihubungkan ke data siswa lewat kolom `users.siswa_id`. Alurnya:
+
+1. Login sebagai admin, lalu tambahkan siswa di menu **Data Siswa** (data kelas dan mapel perlu ada lebih dulu).
+2. Hubungkan akun login siswa dengan data siswanya:
+
+```bash
+php artisan tinker --execute 'App\Models\User::where("email", "siswa@example.com")->update(["siswa_id" => 1]);'
+```
+
+Ganti `1` dengan ID siswa yang sesuai.
+
+## Struktur Database
+
+| Tabel | Keterangan |
+|---|---|
+| `users` | Akun login, dengan kolom `role` (`admin` / `siswa`) dan `siswa_id` |
+| `kelas` | Nama kelas dan jurusan |
+| `mapel` | Kode dan nama mata pelajaran |
+| `siswa` | NIS, nama, kelas, jenis kelamin, alamat |
+| `jurnal` | Catatan jurnal: tanggal, pertemuan, materi, kegiatan, kehadiran siswa, kehadiran guru, keterangan |
+
+Relasi utama:
+- Satu `kelas` memiliki banyak `siswa` dan banyak `jurnal`
+- Satu `siswa` memiliki satu akun `user` dan banyak `jurnal`
+- Satu `jurnal` milik satu `kelas`, satu `mapel`, dan satu `siswa`
+
+## Hak Akses
+
+| Aksi | Admin | Siswa |
+|---|:---:|:---:|
+| Kelola kelas, mapel, siswa | ✅ | ❌ |
+| Lihat daftar jurnal | Semua | Milik sendiri |
+| Buat jurnal | ❌ | ✅ |
+| Ubah jurnal | Kapan saja | Milik sendiri, maks. 24 jam |
+| Hapus jurnal | ✅ | ❌ |
+
+Pembatasan admin diterapkan lewat middleware `admin`, sehingga siswa tetap tidak bisa membuka halaman admin walaupun mengetik URL-nya langsung.
+
+## Testing dan Code Style
+
+```bash
+php artisan test --compact
+vendor/bin/pint
+```
+
+## Lisensi
+
+Proyek ini dibuat di atas [Laravel](https://laravel.com) yang berlisensi [MIT](https://opensource.org/licenses/MIT).
